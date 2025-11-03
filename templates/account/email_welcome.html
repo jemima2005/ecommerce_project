@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bienvenue sur {{ site_name }}</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7f9fc;">
+  <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f7f9fc;">
+    <tr>
+      <td align="center" style="padding: 40px 20px;">
+        
+        <!-- Container principal -->
+        <table role="presentation" style="max-width: 600px; width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden;">
+          
+          <!-- Header avec dégradé -->
+          <tr>
+            <td style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 30px; text-align: center;">
+              <div style="background: rgba(255,255,255,0.2); width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                <span style="font-size: 40px;">🎉</span>
+              </div>
+              <h1 style="color: #ffffff; margin: 0; font-size: 28px; font-weight: 600;">Bienvenue !</h1>
+            </td>
+          </tr>
+          
+          <!-- Contenu principal -->
+          <tr>
+            <td style="padding: 40px 30px;">
+              <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
+                Bonjour <strong style="color: #667eea;">{{ username }}</strong>,
+              </p>
+              
+              <p style="color: #555555; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
+                Votre compte a été créé avec succès ! 🎊
+              </p>
+              
+              <p style="color: #555555; font-size: 16px; line-height: 1.6; margin: 0 0 30px;">
+                Nous sommes ravis de vous compter parmi les membres de <strong>{{ site_name }}</strong>. Vous pouvez maintenant profiter de tous nos services.
+              </p>
+              
+              <!-- Bouton CTA -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 30px 0;">
+                <tr>
+                  <td align="center">
+                    <a href="{{ login_url }}" 
+                       style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: #ffffff; padding: 14px 40px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4); transition: all 0.3s ease;">
+                      ✨ Commencer maintenant
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              
+              <!-- Section avantages -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 30px 0; background: #f8f9fd; border-radius: 8px; padding: 20px;">
+                <tr>
+                  <td>
+                    <p style="color: #667eea; font-weight: 600; font-size: 14px; margin: 0 0 15px; text-transform: uppercase; letter-spacing: 0.5px;">
+                      Ce que vous pouvez faire :
+                    </p>
+                    <ul style="color: #555555; font-size: 14px; line-height: 1.8; margin: 0; padding-left: 20px;">
+                      <li>Parcourir notre collection de vêtements</li>
+                      <li>Ajouter vos articles favoris</li>
+                      <li>Passer des commandes en toute sécurité</li>
+                      <li>Suivre vos livraisons en temps réel</li>
+                    </ul>
+                  </td>
+                </tr>
+              </table>
+              
+              <p style="color: #888888; font-size: 14px; line-height: 1.6; margin: 30px 0 0; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                Besoin d'aide ? N'hésitez pas à <a href="mailto:support@{{ site_name }}" style="color: #667eea; text-decoration: none;">nous contacter</a>.
+              </p>
+            </td>
+          </tr>
+          
+          <!-- Footer -->
+          <tr>
+            <td style="background: #f8f9fd; padding: 30px; text-align: center; border-top: 1px solid #e0e0e0;">
+              <p style="color: #667eea; font-weight: 600; font-size: 16px; margin: 0 0 10px;">
+                L'équipe {{ site_name }}
+              </p>
+              <p style="color: #999999; font-size: 13px; margin: 0 0 15px; line-height: 1.5;">
+                Cet email a été envoyé à {{ user_email }}<br>
+                © {{ current_year }} {{ site_name }}. Tous droits réservés.
+              </p>
+              
+              <!-- Réseaux sociaux (optionnel) -->
+              <table role="presentation" style="margin: 20px auto 0; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 0 10px;">
+                    <a href="#" style="color: #667eea; text-decoration: none; font-size: 20px;">📘</a>
+                  </td>
+                  <td style="padding: 0 10px;">
+                    <a href="#" style="color: #667eea; text-decoration: none; font-size: 20px;">📷</a>
+                  </td>
+                  <td style="padding: 0 10px;">
+                    <a href="#" style="color: #667eea; text-decoration: none; font-size: 20px;">🐦</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+        </table>
+        
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

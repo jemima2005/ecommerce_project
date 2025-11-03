@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Détail commande{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <h2 class="mb-4 text-center">🧾 Détail de la commande #{{ commande.numero_commande }}</h2>
+
+  <div class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h5 class="card-title mb-3">Informations générales</h5>
+      <p><strong>Date :</strong> {{ commande.date_commande|date:"d/m/Y H:i" }}</p>
+      <p><strong>Statut :</strong>
+        <span class="badge
+          {% if commande.statut == 'pending' %} bg-warning
+          {% elif commande.statut == 'processing' %} bg-info
+          {% elif commande.statut == 'shipped' %} bg-primary
+          {% elif commande.statut == 'delivered' %} bg-success
+          {% else %} bg-danger {% endif %}">
+          {{ commande.get_statut_display }}
+        </span>
+      </p>
+      <p><strong>Méthode de paiement :</strong> {{ commande.get_moyen_paiement_display }}</p>
+      <p><strong>Total :</strong> <span class="text-success fw-bold">{{ commande.total_general }} FCFA</span></p>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">Produits commandés</div>
+    <ul class="list-group list-group-flush">
+      {% for item in commande.commandeproduit_set.all %}
+      <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+          <strong>{{ item.produit.nom }}</strong><br>
+          <small>{{ item.quantite }} x {{ item.prix_unitaire }} FCFA</small>
+        </div>
+        <span class="fw-bold">{{ item.sous_total }} FCFA</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="mt-4 text-end">
+    {% if commande.statut == 'pending' %}
+      <a href="{% url 'orders:annuler_commande' commande.numero_commande %}" class="btn btn-outline-danger btn-sm">
+        ❌ Annuler la commande
+      </a>
+    {% endif %}
+    <a href="{% url 'orders:mes_commandes' %}" class="btn btn-secondary btn-sm">⬅ Retour</a>
+  </div>
+</div>
+{% endblock %}

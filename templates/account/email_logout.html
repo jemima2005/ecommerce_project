@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Déconnexion confirmée - {{ site_name }}</title>
+</head>
+<body style="margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7f9fc;">
+  <table role="presentation" style="width: 100%; border-collapse: collapse; background-color: #f7f9fc;">
+    <tr>
+      <td align="center" style="padding: 40px 20px;">
+        
+        <!-- Container principal -->
+        <table role="presentation" style="max-width: 600px; width: 100%; border-collapse: collapse; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); overflow: hidden;">
+          
+          <!-- Header -->
+          <tr>
+            <td style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); padding: 40px 30px; text-align: center;">
+              <div style="background: rgba(255,255,255,0.3); width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center;">
+                <span style="font-size: 40px;">👋</span>
+              </div>
+              <h1 style="color: #333333; margin: 0; font-size: 26px; font-weight: 600;">À bientôt !</h1>
+            </td>
+          </tr>
+          
+          <!-- Contenu principal -->
+          <tr>
+            <td style="padding: 40px 30px;">
+              <p style="color: #333333; font-size: 16px; line-height: 1.6; margin: 0 0 20px;">
+                Bonjour <strong style="color: #a8edea;">{{ username }}</strong>,
+              </p>
+              
+              <p style="color: #555555; font-size: 16px; line-height: 1.6; margin: 0 0 25px;">
+                Vous venez de vous déconnecter de votre compte <strong>{{ site_name }}</strong>.
+              </p>
+              
+              <!-- Détails de la déconnexion -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 25px 0; background: #f8f9fd; border-radius: 8px; border-left: 4px solid #a8edea;">
+                <tr>
+                  <td style="padding: 20px;">
+                    <p style="color: #a8edea; font-weight: 600; font-size: 14px; margin: 0 0 15px; text-transform: uppercase; letter-spacing: 0.5px;">
+                      📊 Informations
+                    </p>
+                    <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                      <tr>
+                        <td style="color: #888888; font-size: 14px; padding: 8px 0; width: 40%;">🕐 Date et heure :</td>
+                        <td style="color: #333333; font-size: 14px; padding: 8px 0; font-weight: 500;">{{ logout_time }}</td>
+                      </tr>
+                      <tr>
+                        <td style="color: #888888; font-size: 14px; padding: 8px 0;">💻 Appareil :</td>
+                        <td style="color: #333333; font-size: 14px; padding: 8px 0; font-weight: 500;">{{ device }}</td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+              
+              <!-- Alerte de sécurité -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 25px 0; background: #fff3cd; border-radius: 8px; border-left: 4px solid #ffc107;">
+                <tr>
+                  <td style="padding: 20px;">
+                    <p style="color: #856404; font-weight: 600; font-size: 14px; margin: 0 0 10px;">
+                      ⚠️ Ce n'était pas vous ?
+                    </p>
+                    <p style="color: #856404; font-size: 14px; line-height: 1.6; margin: 0 0 15px;">
+                      Si vous n'avez pas effectué cette déconnexion, quelqu'un d'autre pourrait avoir accès à votre compte.
+                    </p>
+                    <a href="{{ reset_password_url }}" 
+                       style="display: inline-block; background: #dc3545; color: #ffffff; padding: 12px 25px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; box-shadow: 0 3px 10px rgba(220, 53, 69, 0.3);">
+                      🔒 Sécuriser mon compte
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              
+              <!-- Call to action -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 30px 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 10px; padding: 25px; text-align: center;">
+                <tr>
+                  <td>
+                    <p style="color: #ffffff; font-size: 18px; font-weight: 600; margin: 0 0 10px;">
+                      Revenez vite nous voir ! 😊
+                    </p>
+                    <p style="color: rgba(255,255,255,0.9); font-size: 14px; margin: 0 0 20px; line-height: 1.5;">
+                      De nouvelles collections vous attendent. Ne manquez pas nos dernières nouveautés et offres exclusives !
+                    </p>
+                    <a href="{{ login_url }}" 
+                       style="display: inline-block; background: #ffffff; color: #667eea; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                      🛍️ Découvrir les nouveautés
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              
+              <!-- Avantages -->
+              <table role="presentation" style="width: 100%; border-collapse: collapse; margin: 30px 0;">
+                <tr>
+                  <td>
+                    <p style="color: #333333; font-weight: 600; font-size: 15px; margin: 0 0 15px; text-align: center;">
+                      ✨ Pourquoi revenir ?
+                    </p>
+                    <table role="presentation" style="width: 100%; border-collapse: collapse;">
+                      <tr>
+                        <td style="width: 50%; padding: 10px; vertical-align: top;">
+                          <div style="text-align: center; padding: 15px; background: #f8f9fd; border-radius: 8px; height: 100%;">
+                            <span style="font-size: 30px; display: block; margin-bottom: 10px;">🎁</span>
+                            <p style="color: #333333; font-size: 13px; font-weight: 600; margin: 0 0 5px;">Offres exclusives</p>
+                            <p style="color: #888888; font-size: 12px; margin: 0; line-height: 1.4;">Promotions réservées aux membres</p>
+                          </div>
+                        </td>
+                        <td style="width: 50%; padding: 10px; vertical-align: top;">
+                          <div style="text-align: center; padding: 15px; background: #f8f9fd; border-radius: 8px; height: 100%;">
+                            <span style="font-size: 30px; display: block; margin-bottom: 10px;">🚀</span>
+                            <p style="color: #333333; font-size: 13px; font-weight: 600; margin: 0 0 5px;">Nouveautés</p>
+                            <p style="color: #888888; font-size: 12px; margin: 0; line-height: 1.4;">Collections fraîchement arrivées</p>
+                          </div>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td style="width: 50%; padding: 10px; vertical-align: top;">
+                          <div style="text-align: center; padding: 15px; background: #f8f9fd; border-radius: 8px; height: 100%;">
+                            <span style="font-size: 30px; display: block; margin-bottom: 10px;">❤️</span>
+                            <p style="color: #333333; font-size: 13px; font-weight: 600; margin: 0 0 5px;">Vos favoris</p>
+                            <p style="color: #888888; font-size: 12px; margin: 0; line-height: 1.4;">Articles que vous adorez</p>
+                          </div>
+                        </td>
+                        <td style="width: 50%; padding: 10px; vertical-align: top;">
+                          <div style="text-align: center; padding: 15px; background: #f8f9fd; border-radius: 8px; height: 100%;">
+                            <span style="font-size: 30px; display: block; margin-bottom: 10px;">📦</span>
+                            <p style="color: #333333; font-size: 13px; font-weight: 600; margin: 0 0 5px;">Livraison rapide</p>
+                            <p style="color: #888888; font-size: 12px; margin: 0; line-height: 1.4;">Recevez vos commandes rapidement</p>
+                          </div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+              
+              <p style="color: #888888; font-size: 14px; line-height: 1.6; margin: 30px 0 0; padding-top: 20px; border-top: 1px solid #e0e0e0; text-align: center;">
+                Des questions ? Contactez notre <a href="mailto:support@{{ site_name }}" style="color: #667eea; text-decoration: none;">équipe support</a>
+              </p>
+            </td>
+          </tr>
+          
+          <!-- Footer -->
+          <tr>
+            <td style="background: #f8f9fd; padding: 30px; text-align: center; border-top: 1px solid #e0e0e0;">
+              <p style="color: #667eea; font-weight: 600; font-size: 16px; margin: 0 0 10px;">
+                À très bientôt sur {{ site_name }} ! 💜
+              </p>
+              <p style="color: #999999; font-size: 13px; margin: 0 0 5px; line-height: 1.5;">
+                Cet email a été envoyé à {{ user_email }}
+              </p>
+              <p style="color: #999999; font-size: 12px; margin: 0; line-height: 1.5;">
+                Ceci est un email automatique de notification.<br>
+                © {{ current_year }} {{ site_name }}. Tous droits réservés.
+              </p>
+              
+              <!-- Réseaux sociaux -->
+              <table role="presentation" style="margin: 20px auto 0; border-collapse: collapse;">
+                <tr>
+                  <td style="padding: 0 8px;">
+                    <a href="#" style="text-decoration: none; font-size: 18px;">📘</a>
+                  </td>
+                  <td style="padding: 0 8px;">
+                    <a href="#" style="text-decoration: none; font-size: 18px;">📷</a>
+                  </td>
+                  <td style="padding: 0 8px;">
+                    <a href="#" style="text-decoration: none; font-size: 18px;">🐦</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+        </table>
+        
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

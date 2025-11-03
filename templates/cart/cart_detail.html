@@ -1,0 +1,764 @@
+{% extends 'base.html' %}
+{% block title %}Mon panier{% endblock %}
+{% block content %}
+{% load humanize %}
+
+<style>
+/* === VARIABLES CSS === */
+:root {
+    --primary: #667eea;
+    --primary-dark: #764ba2;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text-dark: #1e293b;
+    --text-medium: #64748b;
+    --text-light: #94a3b8;
+    --bg-light: #f8fafc;
+    --bg-card: #ffffff;
+    --shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.12);
+    --radius: 16px;
+}
+
+/* === RESET === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* === CONTENEUR PRINCIPAL === */
+.cart-container {
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 20px;
+    animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* === EN-TÊTE DU PANIER === */
+.cart-header {
+    text-align: center;
+    margin-bottom: 40px;
+    animation: slideDown 0.7s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.cart-title {
+    font-size: 2.5em;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.cart-title .icon {
+    font-size: 1.2em;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.cart-subtitle {
+    font-size: 1.1em;
+    color: var(--text-medium);
+    font-weight: 500;
+}
+
+/* === LAYOUT DU PANIER === */
+.cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 30px;
+    align-items: start;
+}
+
+/* === TABLEAU DES PRODUITS === */
+.cart-items-wrapper {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 30px;
+    box-shadow: var(--shadow);
+    animation: slideInLeft 0.7s ease;
+}
+
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.cart-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.cart-table thead {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+}
+
+.cart-table thead th {
+    padding: 18px 15px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.95em;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.cart-table thead th:first-child {
+    border-top-left-radius: 12px;
+}
+
+.cart-table thead th:last-child {
+    border-top-right-radius: 12px;
+    text-align: center;
+}
+
+.cart-table tbody tr {
+    border-bottom: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+}
+
+.cart-table tbody tr:hover {
+    background: var(--bg-light);
+    transform: scale(1.01);
+}
+
+.cart-table tbody td {
+    padding: 20px 15px;
+    vertical-align: middle;
+    color: var(--text-dark);
+}
+
+/* === INFORMATIONS PRODUIT === */
+.product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-name {
+    font-weight: 700;
+    font-size: 1.05em;
+    color: var(--text-dark);
+}
+
+.product-variant {
+    font-size: 0.85em;
+    color: var(--text-medium);
+    background: var(--bg-light);
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    width: fit-content;
+}
+
+/* === FORMULAIRE DE QUANTITÉ === */
+.quantity-form {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.quantity-input {
+    width: 70px;
+    padding: 10px;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 1em;
+    font-weight: 600;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.quantity-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-update {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-update:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+}
+
+.btn-update:active {
+    transform: translateY(0);
+}
+
+/* === PRIX === */
+.price, .total-price {
+    font-weight: 700;
+    font-size: 1.05em;
+    color: var(--text-dark);
+}
+
+.total-price {
+    color: var(--success);
+    font-size: 1.15em;
+}
+
+/* === BOUTON SUPPRIMER === */
+.btn-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--danger);
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.btn-remove:hover {
+    background: var(--danger);
+    color: white;
+    transform: scale(1.1);
+}
+
+/* === RÉSUMÉ DU PANIER === */
+.cart-summary {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 30px;
+    box-shadow: var(--shadow);
+    position: sticky;
+    top: 20px;
+    animation: slideInRight 0.7s ease;
+}
+
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.summary-title {
+    font-size: 1.5em;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 25px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 15px;
+    border-bottom: 3px solid var(--bg-light);
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    font-size: 1em;
+    color: var(--text-medium);
+}
+
+.summary-row.total {
+    margin-top: 15px;
+    padding-top: 20px;
+    border-top: 2px solid var(--bg-light);
+    font-size: 1.4em;
+    font-weight: 800;
+    color: var(--text-dark);
+}
+
+.summary-row.total .value {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* === ACTIONS DU RÉSUMÉ === */
+.summary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.btn-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 1em;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+}
+
+.btn-action span {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-checkout {
+    background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+    color: white;
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+}
+
+.btn-checkout:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px rgba(16, 185, 129, 0.4);
+}
+
+.btn-clear {
+    background: linear-gradient(135deg, var(--danger) 0%, #dc2626 100%);
+    color: white;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.2);
+}
+
+.btn-clear:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+}
+
+.btn-continue {
+    background: white;
+    color: var(--primary);
+    border: 2px solid var(--primary);
+}
+
+.btn-continue:hover {
+    background: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* === MESSAGE DE CONNEXION === */
+.text-center {
+    text-align: center;
+    padding: 20px;
+    background: rgba(239, 68, 68, 0.05);
+    border-radius: 12px;
+    border-left: 4px solid var(--danger);
+    margin-bottom: 15px;
+}
+
+.text-muted {
+    color: var(--text-medium);
+    font-size: 0.95em;
+    line-height: 1.6;
+}
+
+.text-primary {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.text-primary:hover {
+    text-decoration: underline;
+}
+
+.text-success {
+    color: var(--success);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.text-success:hover {
+    text-decoration: underline;
+}
+
+/* === PANIER VIDE === */
+.empty-cart {
+    text-align: center;
+    padding: 80px 40px;
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.8s ease;
+}
+
+.empty-cart-icon {
+    font-size: 5em;
+    color: var(--text-light);
+    margin-bottom: 25px;
+    opacity: 0.5;
+}
+
+.empty-cart-title {
+    font-size: 2em;
+    font-weight: 800;
+    color: var(--text-dark);
+    margin-bottom: 15px;
+}
+
+.empty-cart-text {
+    font-size: 1.1em;
+    color: var(--text-medium);
+    margin-bottom: 30px;
+}
+
+.btn-shop {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: white;
+    padding: 16px 40px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 1.1em;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.btn-shop:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(102, 126, 234, 0.4);
+}
+
+/* === ANIMATIONS DE MISE À JOUR === */
+@keyframes successPulse {
+    0% { background-color: white; }
+    50% { background-color: #f0fdf4; }
+    100% { background-color: white; }
+}
+
+.row-updated {
+    animation: successPulse 0.6s ease;
+}
+
+/* === RESPONSIVE === */
+@media (max-width: 1024px) {
+    .cart-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .cart-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 768px) {
+    .cart-title {
+        font-size: 2em;
+    }
+
+    .cart-items-wrapper {
+        padding: 20px;
+        overflow-x: auto;
+    }
+
+    .cart-table {
+        min-width: 600px;
+    }
+
+    .cart-summary {
+        padding: 25px;
+    }
+
+    .btn-action {
+        font-size: 0.95em;
+        padding: 13px 18px;
+    }
+}
+
+@media (max-width: 480px) {
+    .cart-container {
+        padding: 0 15px;
+    }
+
+    .cart-title {
+        font-size: 1.6em;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .empty-cart {
+        padding: 60px 30px;
+    }
+
+    .empty-cart-icon {
+        font-size: 4em;
+    }
+
+    .btn-shop {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+<div class="cart-container">
+    <div class="cart-header">
+        <h2 class="cart-title">
+            <span class="icon">
+                <i class="fas fa-shopping-cart"></i>
+            </span>
+            Mon panier
+        </h2>
+        <p class="cart-subtitle">Vérifiez vos articles avant de finaliser votre commande</p>
+    </div>
+
+    {% if cart.items.all %}
+        <div class="cart-layout">
+            <!-- === TABLE DES PRODUITS === -->
+            <div class="cart-items-wrapper">
+                <table class="cart-table">
+                    <thead>
+                        <tr>
+                            <th>Produit</th>
+                            <th>Quantité</th>
+                            <th>Prix unitaire</th>
+                            <th>Total</th>
+                            <th>Suppr.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart.items.all %}
+                        <tr class="cart-row" data-item-id="{{ item.id }}">
+                            <td>
+                                <div class="product-info">
+                                    <span class="product-name">{{ item.produit.nom }}</span>
+                                    {% if item.bikini_variant %}
+                                        <span class="product-variant">Taille : {{ item.bikini_variant.taille }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+
+                            <!-- ✅ FORMULAIRE AJAX -->
+                            <td>
+                                <form class="quantity-form ajax-update" data-item-id="{{ item.id }}">
+                                    {% csrf_token %}
+                                    <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="quantity-input">
+                                    <button type="button" class="btn-update">
+                                        <i class="fas fa-sync-alt"></i>
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td><span class="price">{{ item.produit.prix|floatformat:0 }} FCFA</span></td>
+                            <td><span class="total-price">{{ item.total_price|floatformat:0 }} FCFA</span></td>
+                            <td style="text-align: center;">
+                                <a href="{% url 'cart:remove_from_cart' item.id %}" class="btn-remove" onclick="return confirm('Supprimer cet article ?');">
+                                    <i class="fas fa-times"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- === RÉSUMÉ DU PANIER === -->
+            <div class="cart-summary">
+                <h3 class="summary-title">
+                    <i class="fas fa-receipt"></i> Résumé
+                </h3>
+
+                <div class="summary-row total">
+                    <span class="label">Total</span>
+                    <span class="value" id="cart-total">{{ cart.total_price|floatformat:0 }} FCFA</span>
+                </div>
+
+                <div class="summary-actions">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'orders:creer_commande' %}" class="btn-action btn-checkout">
+                            <span><i class="fas fa-credit-card"></i> Passer la commande</span>
+                        </a>
+                    {% else %}
+                        <div class="text-center mt-3">
+                            <p class="text-muted">
+                                ⚠️ Vous devez 
+                                <a href="{% url 'account:login' %}" class="text-primary">vous connecter</a> 
+                                ou 
+                                <a href="{% url 'account:register' %}" class="text-success">créer un compte</a> 
+                                pour passer une commande.
+                            </p>
+                        </div>
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'cart:clear_cart' %}" style="width: 100%;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-action btn-clear" onclick="return confirm('Vider tout le panier ?');">
+                            <span><i class="fas fa-trash-alt"></i> Vider le panier</span>
+                        </button>
+                    </form>
+
+                    <a href="{% url 'products:product_list' %}" class="btn-action btn-continue">
+                        <span><i class="fas fa-arrow-left"></i> Continuer mes achats</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="empty-cart">
+            <div class="empty-cart-icon"><i class="fas fa-shopping-cart"></i></div>
+            <h3 class="empty-cart-title">Votre panier est vide</h3>
+            <p class="empty-cart-text">Découvrez nos produits et ajoutez vos articles préférés !</p>
+            <a href="{% url 'products:product_list' %}" class="btn-shop">
+                <i class="fas fa-store"></i> Découvrir nos produits
+            </a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- ✅ SCRIPT AJAX AMÉLIORÉ POUR LA MISE À JOUR INSTANTANÉE -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Gestion de la mise à jour AJAX des quantités
+    document.querySelectorAll('.ajax-update').forEach(form => {
+        const button = form.querySelector('.btn-update');
+        const quantityInput = form.querySelector('input[name="quantity"]');
+        
+        button.addEventListener('click', function () {
+            updateCartItem(form, button, quantityInput);
+        });
+
+        // Mise à jour aussi avec la touche Entrée
+        quantityInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                updateCartItem(form, button, quantityInput);
+            }
+        });
+    });
+
+    function updateCartItem(form, button, quantityInput) {
+        const itemId = form.dataset.itemId;
+        const quantity = quantityInput.value;
+
+        // Validation
+        if (quantity < 1) {
+            alert('La quantité doit être au moins 1');
+            return;
+        }
+
+        // Afficher le spinner
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        button.disabled = true;
+
+        // Requête AJAX
+        fetch(`/cart/update-ajax/${itemId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: `quantity=${quantity}`
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erreur de réseau');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                const row = form.closest('tr');
+                
+                // Mettre à jour le total de la ligne
+                const totalPriceElement = row.querySelector('.total-price');
+                totalPriceElement.textContent = `${Math.round(data.item_total)} FCFA`;
+                
+                // Mettre à jour le total du panier
+                document.getElementById('cart-total').textContent = `${Math.round(data.cart_total)} FCFA`;
+                
+                // Animation visuelle de succès
+                row.classList.add('row-updated');
+                setTimeout(() => {
+                    row.classList.remove('row-updated');
+                }, 600);
+
+                // Notification visuelle
+                showNotification('✓ Quantité mise à jour', 'success');
+            } else {
+                throw new Error(data.message || 'Erreur lors de la mise à jour');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur AJAX:', error);
+            showNotification('✗ Erreur lors de la mise à jour', 'error');
+            // Restaurer la valeur précédente
+            quantityInput.value = quantityInput.defaultValue;
+        })
+        .finally(() => {
+            // Restaurer le bouton
+            button.innerHTML = originalHTML;
+            button.disabled = false;
+        });
+    }
+
+    // Fonction pour afficher une notification
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.textContent = message;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: ${type === 'success' ? '#10b981' : '#ef4444'};
+            color: white;
+            border-radius: 12px;
+            font-weight: 700;
+            z-index: 9999;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            animation: slideInRight 0.4s ease;
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'fadeOut 0.4s ease';
+            setTimeout(() => notification.remove(), 400);
+        }, 2500);
+    }
+});
+</script>
+
+<style>
+@keyframes slideInRight {
+    from { transform: translateX(100px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,385 @@
+{% extends 'base.html' %}
+{% block title %}Détail de commande{% endblock %}
+{% block content %}
+
+<style>
+  .order-detail-container {
+    max-width: 900px;
+    margin: 0 auto;
+    animation: slideUp 0.6s ease;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .order-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px 30px;
+    border-radius: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .order-header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200px;
+    height: 200px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  .order-header h2 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin: 0;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .order-number {
+    font-size: 1.1rem;
+    text-align: center;
+    margin-top: 10px;
+    opacity: 0.95;
+    position: relative;
+    z-index: 1;
+  }
+
+  .info-card {
+    background: white;
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(102, 126, 234, 0.1);
+  }
+
+  .info-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+  }
+
+  .info-item {
+    padding: 15px;
+    background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+    border-radius: 12px;
+    border-left: 4px solid #667eea;
+    transition: all 0.3s ease;
+  }
+
+  .info-item:hover {
+    background: linear-gradient(135deg, #edf2f7 0%, #e2e8f0 100%);
+    transform: translateX(5px);
+  }
+
+  .info-label {
+    font-size: 0.85rem;
+    color: #718096;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .info-value {
+    font-size: 1.1rem;
+    color: #2d3748;
+    font-weight: 600;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    animation: pulse 2s infinite;
+  }
+
+  .status-pending {
+    background: linear-gradient(135deg, #f6e05e 0%, #ecc94b 100%);
+    color: #744210;
+  }
+
+  .status-processing {
+    background: linear-gradient(135deg, #63b3ed 0%, #4299e1 100%);
+    color: #1e3a5f;
+  }
+
+  .status-shipped {
+    background: linear-gradient(135deg, #667eea 0%, #5a67d8 100%);
+    color: white;
+  }
+
+  .status-delivered {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: white;
+  }
+
+  .status-cancelled {
+    background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+    color: white;
+  }
+
+  .total-price {
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .products-card {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+    margin-bottom: 30px;
+  }
+
+  .products-header {
+    background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+    color: white;
+    padding: 20px 30px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .product-item {
+    padding: 20px 30px;
+    border-bottom: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .product-item:last-child {
+    border-bottom: none;
+  }
+
+  .product-item:hover {
+    background: linear-gradient(to right, rgba(102, 126, 234, 0.05), transparent);
+    transform: translateX(10px);
+  }
+
+  .product-info {
+    flex: 1;
+  }
+
+  .product-name {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #2d3748;
+    margin-bottom: 8px;
+  }
+
+  .product-details {
+    font-size: 0.9rem;
+    color: #718096;
+  }
+
+  .product-price {
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #667eea;
+    white-space: nowrap;
+    margin-left: 20px;
+  }
+
+  .action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    margin-top: 30px;
+  }
+
+  .btn-custom {
+    padding: 12px 30px;
+    border-radius: 25px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  .btn-back {
+    background: linear-gradient(135deg, #718096 0%, #4a5568 100%);
+    color: white;
+  }
+
+  .btn-back:hover {
+    background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    transform: translateX(-5px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    color: white;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px;
+    color: #a0aec0;
+  }
+
+  @media (max-width: 768px) {
+    .order-header {
+      padding: 30px 20px;
+    }
+
+    .order-header h2 {
+      font-size: 1.5rem;
+    }
+
+    .info-card {
+      padding: 20px;
+    }
+
+    .info-grid {
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    .product-item {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 15px;
+    }
+
+    .product-price {
+      margin-left: 0;
+    }
+
+    .total-price {
+      font-size: 1.5rem;
+    }
+
+    .action-buttons {
+      flex-direction: column;
+    }
+
+    .btn-custom {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<div class="container py-5">
+  <div class="order-detail-container">
+    
+    <!-- En-tête de commande -->
+    <div class="order-header">
+      <h2>🧾 Détail de la commande</h2>
+      <div class="order-number">#{{ order.order_number }}</div>
+    </div>
+
+    <!-- Informations de la commande -->
+    <div class="info-card">
+      <div class="info-grid">
+        
+        <div class="info-item">
+          <div class="info-label">📅 Date de commande</div>
+          <div class="info-value">{{ order.created_at|date:"d/m/Y à H:i" }}</div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">📊 Statut</div>
+          <div class="info-value">
+            <span class="status-badge 
+              {% if order.status == 'pending' %}status-pending
+              {% elif order.status == 'processing' %}status-processing
+              {% elif order.status == 'shipped' %}status-shipped
+              {% elif order.status == 'delivered' %}status-delivered
+              {% else %}status-cancelled{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">💳 Paiement</div>
+          <div class="info-value">{{ order.get_payment_method_display }}</div>
+        </div>
+
+        <div class="info-item">
+          <div class="info-label">💰 Total</div>
+          <div class="info-value">
+            <span class="total-price">{{ order.total_price }} FCFA</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Liste des produits -->
+    <div class="products-card">
+      <div class="products-header">
+        <i class="fas fa-box"></i>
+        Produits commandés
+      </div>
+      
+      {% if order.items.all %}
+        {% for item in order.items.all %}
+        <div class="product-item">
+          <div class="product-info">
+            <div class="product-name">{{ item.bikini_variant.bikini.nom }}</div>
+            <div class="product-details">
+              {{ item.quantity }} × {{ item.price }} FCFA
+            </div>
+          </div>
+          <div class="product-price">{{ item.total_price }} FCFA</div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 15px;"></i>
+          <p>Aucun produit dans cette commande</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Boutons d'action -->
+    <div class="action-buttons">
+      <a href="{% url 'cart:order_list' %}" class="btn-custom btn-back">
+        <i class="fas fa-arrow-left"></i>
+        Retour à mes commandes
+      </a>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,675 @@
+{% extends 'base.html' %}
+{% load humanize %}  {# ⚡ Important pour activer intcomma #}
+{% block content %}
+<style>
+    .dashboard-container {
+        max-width: 1400px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+    /* Header du dashboard */
+    .dashboard-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 20px;
+        padding: 40px;
+        margin-bottom: 40px;
+        color: white;
+        box-shadow: 0 10px 40px rgba(102, 126, 234, 0.3);
+        position: relative;
+        overflow: hidden;
+        animation: slideDown 0.6s ease;
+    }
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .dashboard-header::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        animation: float 8s ease-in-out infinite;
+    }
+    @keyframes float {
+        0%, 100% { transform: translate(0, 0); }
+        50% { transform: translate(-30px, -30px); }
+    }
+    .header-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    .header-title {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        backdrop-filter: blur(10px);
+    }
+    .header-title h2 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 0;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    .header-title p {
+        margin: 5px 0 0 0;
+        opacity: 0.9;
+        font-size: 1rem;
+    }
+    .btn-add-product {
+        padding: 14px 30px;
+        background: white;
+        color: #667eea;
+        border: none;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+    }
+    .btn-add-product:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        color: #667eea;
+    }
+    /* Stats cards */
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        animation: fadeInUp 0.6s ease backwards;
+    }
+    .stat-card:nth-child(1) { animation-delay: 0.1s; }
+    .stat-card:nth-child(2) { animation-delay: 0.2s; }
+    .stat-card:nth-child(3) { animation-delay: 0.3s; }
+    .stat-card:nth-child(4) { animation-delay: 0.4s; }
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    }
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 5px;
+        height: 100%;
+        background: linear-gradient(180deg, #667eea, #764ba2);
+    }
+    .stat-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 15px;
+    }
+    .stat-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+    }
+    .stat-icon.blue {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    .stat-icon.green {
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    }
+    .stat-icon.orange {
+        background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
+    }
+    .stat-icon.red {
+        background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+    }
+    .stat-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        color: #1a202c;
+        margin-bottom: 5px;
+    }
+    .stat-label {
+        color: #718096;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+    .stat-trend {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 10px;
+    }
+    .stat-trend.up {
+        color: #48bb78;
+    }
+    .stat-trend.down {
+        color: #f56565;
+    }
+    /* Table des produits */
+    .products-section {
+        background: white;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        animation: fadeInUp 0.6s ease 0.5s backwards;
+    }
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #1a202c;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .section-title i {
+        color: #667eea;
+    }
+    .search-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #f7fafc;
+        padding: 10px 18px;
+        border-radius: 12px;
+        border: 2px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    .search-box:focus-within {
+        border-color: #667eea;
+        box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+    }
+    .search-box input {
+        border: none;
+        background: transparent;
+        outline: none;
+        width: 250px;
+        font-size: 1rem;
+    }
+    .search-box i {
+        color: #cbd5e0;
+    }
+    /* Table moderne */
+    .products-table-wrapper {
+        overflow-x: auto;
+    }
+    .products-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .products-table thead {
+        background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+    }
+    .products-table thead th {
+        padding: 18px 20px;
+        color: white;
+        font-weight: 700;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+    .products-table thead th:first-child {
+        border-top-left-radius: 12px;
+    }
+    .products-table thead th:last-child {
+        border-top-right-radius: 12px;
+    }
+    .products-table tbody tr {
+        border-bottom: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+        animation: fadeIn 0.5s ease backwards;
+    }
+    .products-table tbody tr:nth-child(1) { animation-delay: 0.1s; }
+    .products-table tbody tr:nth-child(2) { animation-delay: 0.2s; }
+    .products-table tbody tr:nth-child(3) { animation-delay: 0.3s; }
+    .products-table tbody tr:nth-child(4) { animation-delay: 0.4s; }
+    .products-table tbody tr:nth-child(5) { animation-delay: 0.5s; }
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateX(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    .products-table tbody tr:hover {
+        background: #f7fafc;
+        transform: scale(1.01);
+    }
+    .products-table tbody td {
+        padding: 20px;
+        vertical-align: middle;
+    }
+    /* Image produit */
+    .product-image {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+    .product-image:hover {
+        transform: scale(1.1);
+    }
+    .no-image {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #a0aec0;
+        font-size: 0.85rem;
+    }
+    /* Nom du produit */
+    .product-name {
+        font-weight: 700;
+        color: #1a202c;
+        font-size: 1.05rem;
+    }
+    /* Prix */
+    .product-price {
+        font-size: 1.1rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    /* Catégorie badge */
+    .category-badge {
+        display: inline-block;
+        padding: 6px 14px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+    /* Boutons d'action */
+    .action-buttons {
+        display: flex;
+        gap: 8px;
+    }
+    .btn-action {
+        width: 38px;
+        height: 38px;
+        border: none;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    .btn-view {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        color: white;
+        box-shadow: 0 3px 10px rgba(59, 130, 246, 0.3);
+    }
+    .btn-view:hover {
+        transform: scale(1.1);
+        box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+        color: white;
+    }
+    .btn-edit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+    }
+    .btn-edit:hover {
+        transform: scale(1.1);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        color: white;
+    }
+    .btn-delete {
+        background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+        color: white;
+        box-shadow: 0 3px 10px rgba(252, 129, 129, 0.3);
+    }
+    .btn-delete:hover {
+        transform: scale(1.1) rotate(10deg);
+        box-shadow: 0 5px 20px rgba(252, 129, 129, 0.4);
+        color: white;
+    }
+    /* État vide */
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+    }
+    .empty-icon {
+        width: 120px;
+        height: 120px;
+        background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 30px;
+        font-size: 3rem;
+        color: #a0aec0;
+        animation: float 3s ease-in-out infinite;
+    }
+    .empty-title {
+        font-size: 1.8rem;
+        font-weight: 700;
+        color: #2d3748;
+        margin-bottom: 15px;
+    }
+    .empty-text {
+        font-size: 1.1rem;
+        color: #718096;
+        margin-bottom: 30px;
+    }
+    /* Responsive */
+    @media (max-width: 992px) {
+        .header-content {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+        .search-box input {
+            width: 200px;
+        }
+        .products-table {
+            min-width: 800px;
+        }
+    }
+    @media (max-width: 768px) {
+        .dashboard-header {
+            padding: 30px 25px;
+        }
+        .header-title h2 {
+            font-size: 1.6rem;
+        }
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .products-section {
+            padding: 25px 20px;
+        }
+    }
+    @media (max-width: 576px) {
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+        .search-box {
+            width: 100%;
+        }
+        .search-box input {
+            width: 100%;
+        }
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+<div class="dashboard-container">
+    <!-- Header du dashboard -->
+    <div class="dashboard-header">
+        <div class="header-content">
+            <div class="header-title">
+                <div class="header-icon">
+                    <i class="fas fa-store"></i>
+                </div>
+                <div>
+                    <h2>Tableau de bord vendeur</h2>
+                    <p>Gérez vos produits et suivez vos ventes</p>
+                </div>
+            </div>
+            <a href="{% url 'products:add_product' %}" class="btn-add-product">
+                <i class="fas fa-plus-circle"></i>
+                Ajouter un produit
+            </a>
+        </div>
+    </div>
+    <!-- Statistiques -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-value">{{ produits|length }}</div>
+                    <div class="stat-label">Produits actifs</div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        +12% ce mois
+                    </div>
+                </div>
+                <div class="stat-icon blue">
+                    <i class="fas fa-box"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">Ventes du mois</div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        +8% ce mois
+                    </div>
+                </div>
+                <div class="stat-icon green">
+                    <i class="fas fa-shopping-cart"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-value">0 FCFA</div>
+                    <div class="stat-label">Revenus totaux</div>
+                    <div class="stat-trend up">
+                        <i class="fas fa-arrow-up"></i>
+                        +25% ce mois
+                    </div>
+                </div>
+                <div class="stat-icon orange">
+                    <i class="fas fa-coins"></i>
+                </div>
+            </div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-header">
+                <div>
+                    <div class="stat-value">0</div>
+                    <div class="stat-label">En attente</div>
+                    <div class="stat-trend down">
+                        <i class="fas fa-arrow-down"></i>
+                        -5% ce mois
+                    </div>
+                </div>
+                <div class="stat-icon red">
+                    <i class="fas fa-clock"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Section des produits -->
+    <div class="products-section">
+        <div class="section-header">
+            <h3 class="section-title">
+                <i class="fas fa-list"></i>
+                Mes produits
+            </h3>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Rechercher un produit..." id="searchInput">
+            </div>
+        </div>
+        {% if produits %}
+        <div class="products-table-wrapper">
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th><i class="fas fa-image me-2"></i>Image</th>
+                        <th><i class="fas fa-tag me-2"></i>Nom</th>
+                        <th><i class="fas fa-money-bill-wave me-2"></i>Prix</th>
+                        <th><i class="fas fa-folder me-2"></i>Catégorie</th>
+                        <th><i class="fas fa-cog me-2"></i>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTable">
+                    {% for produit in produits %}
+                    <tr>
+                        <td>
+                            {% if produit.image %}
+                            <img src="{{ produit.image.url }}" class="product-image" alt="{{ produit.nom }}">
+                            {% else %}
+                            <div class="no-image">
+                                <i class="fas fa-image"></i>
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="product-name">{{ produit.nom }}</span>
+                        </td>
+                        <td>
+                            <span class="product-price">
+                                {{ produit.prix|floatformat:0|intcomma:" " }} FCFA
+                            </span>
+                        </td>
+                        <td>
+                            <span class="category-badge">{{ produit.categorie.nom }}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="{% url 'products:product_detail' produit.id %}" class="btn-action btn-view" title="Voir">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'products:modifier_produit' produit.id %}" class="btn-action btn-edit" title="Modifier">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'products:supprimer_produit' produit.id %}"
+                                   class="btn-action btn-delete"
+                                   title="Supprimer"
+                                   onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?');">
+                                    <i class="fas fa-trash-alt"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-box-open"></i>
+            </div>
+            <h3 class="empty-title">Aucun produit</h3>
+            <p class="empty-text">Commencez à ajouter vos premiers produits dès maintenant !</p>
+            <a href="{% url 'products:add_product' %}" class="btn-add-product">
+                <i class="fas fa-plus-circle"></i>
+                Ajouter mon premier produit
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+<script>
+    // Recherche en temps réel
+    document.getElementById('searchInput')?.addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const rows = document.querySelectorAll('#productsTable tr');
+
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            row.style.display = text.includes(searchTerm) ? '' : 'none';
+        });
+    });
+    // Animation au scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    const observer = new IntersectionObserver(entries => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    document.querySelectorAll('.stat-card, .products-section').forEach(el => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(el);
+    });
+</script>
+{% endblock %}

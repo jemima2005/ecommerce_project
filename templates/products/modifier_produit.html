@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Modifier le produit{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 700px;">
+    <h2 class="text-center mb-4">🛠️ Modifier le produit</h2>
+    <hr>
+
+    <form method="post" enctype="multipart/form-data" class="p-4 shadow bg-light rounded">
+        {% csrf_token %}
+        {{ form.as_p }}
+
+        <div class="d-flex justify-content-between mt-4">
+            <a href="{% url 'products:product_list' %}" class="btn btn-secondary">
+                ⬅️ Annuler
+            </a>
+            <button type="submit" class="btn btn-primary">
+                💾 Enregistrer les modifications
+            </button>
+        </div>
+    </form>
+
+    {% if produit.image %}
+    <div class="text-center mt-4">
+        <h6>🖼️ Image actuelle :</h6>
+        <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="img-fluid rounded shadow-sm" style="max-width: 300px;">
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

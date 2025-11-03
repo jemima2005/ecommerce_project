@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+{% block title %}{{ produit.nom }} - Détails{% endblock %}
+
+{% block content %}
+<style>
+    .product-detail-container {
+        max-width: 1200px;
+        margin: 40px auto;
+        padding: 0 20px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        animation: slideUp 0.6s ease;
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .product-image-section {
+        background: linear-gradient(135deg, #f7fafc, #e2e8f0);
+        padding: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .product-image {
+        width: 100%;
+        max-width: 450px;
+        height: 450px;
+        object-fit: cover;
+        border-radius: 15px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        transition: transform 0.4s ease;
+    }
+
+    .product-image:hover { transform: scale(1.05) rotate(1deg); }
+
+    .no-image-placeholder {
+        width: 100%;
+        max-width: 450px;
+        height: 450px;
+        background: linear-gradient(135deg, #cbd5e0, #a0aec0);
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #4a5568;
+        font-size: 1.2rem;
+        font-weight: 600;
+    }
+
+    .product-info-section { padding: 50px; }
+    .product-title { font-size: 2.5rem; font-weight: 800; margin-bottom: 10px; }
+
+    .product-description {
+        background: #f7fafc;
+        padding: 20px;
+        border-left: 4px solid #667eea;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .btn-action {
+        display: inline-block;
+        padding: 15px 30px;
+        border-radius: 10px;
+        color: #fff;
+        font-weight: 600;
+        margin-right: 10px;
+        text-decoration: none;
+        transition: all 0.3s;
+    }
+
+    .btn-cart { background: linear-gradient(135deg, #f6ad55, #ed8936); }
+    .btn-edit { background: linear-gradient(135deg, #4299e1, #3182ce); }
+    .btn-delete { background: linear-gradient(135deg, #f56565, #e53e3e); }
+
+    .btn-cart:hover, .btn-edit:hover, .btn-delete:hover {
+        opacity: 0.9;
+        transform: translateY(-2px);
+    }
+
+    .back-link {
+        display: inline-block;
+        margin-top: 20px;
+        text-decoration: none;
+        color: #667eea;
+        font-weight: 600;
+    }
+</style>
+
+<div class="product-detail-container">
+    <div class="product-card">
+        <div class="product-grid">
+            <!-- Image du produit -->
+            <div class="product-image-section">
+                {% if produit.image %}
+                    <img src="{{ produit.image.url }}" alt="{{ produit.nom }}" class="product-image">
+                {% else %}
+                    <div class="no-image-placeholder">
+                        <i class="fas fa-image fa-2x"></i> Pas d’image
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Informations du produit -->
+            <div class="product-info-section">
+                <h1 class="product-title">{{ produit.nom }}</h1>
+                <p class="text-muted"><strong>Catégorie :</strong> {{ produit.categorie.nom }}</p>
+
+                <div class="product-description">{{ produit.description }}</div>
+
+                <p><strong>Prix :</strong> {{ produit.prix }} FCFA</p>
+                <p><strong>Vendeur :</strong> {{ produit.vendeur.username }}</p>
+
+                <div>
+                    {% if user.is_authenticated and user.role == 'client' %}
+                        <a href="{% url 'cart:add_to_cart' produit.id %}" class="btn-action btn-cart">
+                            <i class="fas fa-shopping-cart"></i> Ajouter au panier
+                        </a>
+                    {% endif %}
+
+                    {% if user.is_authenticated and user.role == 'vendeur' and produit.vendeur == user %}
+                        <a href="{% url 'products:modifier_produit' produit.id %}" class="btn-action btn-edit">
+                            <i class="fas fa-edit"></i> Modifier
+                        </a>
+
+                        <!-- 🔥 Bouton de suppression ajouté ici -->
+                        <a href="{% url 'products:supprimer_produit' produit.id %}" 
+                           class="btn-action btn-delete" 
+                           onclick="return confirm('Supprimer ce produit ?');">
+                            <i class="fas fa-trash-alt"></i> Supprimer
+                        </a>
+                    {% endif %}
+                </div>
+
+                <a href="{% url 'products:product_list' %}" class="back-link">
+                    ⬅️ Retour à la liste
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
